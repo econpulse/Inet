@@ -987,14 +987,39 @@ const MARKET_SEGMENTS_CONFIG = [
   { id: 'fx', title: 'Wechselkurse', icon: '💱', unit: 'Spot / FX' }
 ];
 
+// Helper: Parse market value to numeric (handles numbers and ranges like "3.75-4.00", "3.75 - 4.00", "3.75–4.00")
+function parseMarketNumeric(val) {
+  if (val === null || val === undefined || val === '') return null;
+  if (typeof val === 'number') return isNaN(val) ? null : val;
+  const str = String(val).trim();
+  if (str === '' || str === '-') return null;
+
+  // Check for range like "3.75-4.00", "3.75 - 4.00", "3.75–4.00", "3.75-4.00%"
+  const cleanStr = str.replace(/%/g, '').trim();
+  const rangeMatch = cleanStr.match(/^([0-9]+(?:[\.,][0-9]+)?)\s*[-–—]\s*([0-9]+(?:[\.,][0-9]+)?)$/);
+  if (rangeMatch) {
+    const minVal = parseFloat(rangeMatch[1].replace(/,/g, '.'));
+    const maxVal = parseFloat(rangeMatch[2].replace(/,/g, '.'));
+    if (!isNaN(minVal) && !isNaN(maxVal)) {
+      return (minVal + maxVal) / 2; // Mittelwert der Spanne
+    }
+  }
+
+  const num = parseFloat(cleanStr.replace(/,/g, '.'));
+  return isNaN(num) ? null : num;
+}
+
 function normalizeMarketForecasts(raw) {
   if (!raw || !Array.isArray(raw)) return [];
   return raw.map(item => ({
     type: (item.type || 'cb').toLowerCase(),
     label: item.label || '',
-    current: item.current !== undefined ? Number(item.current) : null,
-    in3m: item.in3m !== undefined ? Number(item.in3m) : null,
-    in12m: item.in12m !== undefined ? Number(item.in12m) : null
+    currentRaw: item.current !== undefined ? item.current : null,
+    in3mRaw: item.in3m !== undefined ? item.in3m : null,
+    in12mRaw: item.in12m !== undefined ? item.in12m : null,
+    current: parseMarketNumeric(item.current),
+    in3m: parseMarketNumeric(item.in3m),
+    in12m: parseMarketNumeric(item.in12m)
   }));
 }
 
@@ -1041,12 +1066,30 @@ function getMarketBadge(item) {
 }
 
 function formatMarketValue(val, type) {
-  if (val === null || val === undefined || isNaN(val)) return '-';
+  if (val === null || val === undefined || val === '') return '-';
+  const str = String(val).trim();
+  if (str === '' || str === '-') return '-';
+
+  // Check for range string (e.g. "3.75-4.00", "3.75 - 4.00")
+  const cleanStr = str.replace(/%/g, '').trim();
+  const rangeMatch = cleanStr.match(/^([0-9]+(?:[\.,][0-9]+)?)\s*[-–—]\s*([0-9]+(?:[\.,][0-9]+)?)$/);
+  if (rangeMatch) {
+    const minVal = parseFloat(rangeMatch[1].replace(/,/g, '.'));
+    const maxVal = parseFloat(rangeMatch[2].replace(/,/g, '.'));
+    if (!isNaN(minVal) && !isNaN(maxVal)) {
+      return `${minVal.toFixed(2)}-${maxVal.toFixed(2)}%`;
+    }
+    return str;
+  }
+
+  const num = typeof val === 'number' ? val : parseFloat(cleanStr.replace(/,/g, '.'));
+  if (isNaN(num)) return str;
+
   if (type === 'cb' || type === 'yield') {
-    return `${val.toFixed(2)}%`;
+    return `${num.toFixed(2)}%`;
   }
   if (type === 'fx') {
-    return val >= 10 ? val.toFixed(2) : val.toFixed(4).replace(/00$/, '0').replace(/\.([0-9]{2})0$/, '.$1');
+    return num >= 10 ? num.toFixed(2) : num.toFixed(4).replace(/00$/, '0').replace(/\.([0-9]{2})0$/, '.$1');
   }
   return String(val);
 }
@@ -1102,9 +1145,9 @@ function renderMarketForecasts(raw) {
     const rowsHtml = items.map(item => {
       const isSpecial = item.label.includes('(CH)') || item.label.includes('CHF');
       const rowBg = isSpecial ? 'style="background-color: #F8FAFD; font-weight: 600;"' : '';
-      const currentFormatted = formatMarketValue(item.current, item.type);
-      const in3mFormatted = formatMarketValue(item.in3m, item.type);
-      const in12mFormatted = formatMarketValue(item.in12m, item.type);
+      const currentFormatted = formatMarketValue(item.currentRaw !== null && item.currentRaw !== undefined ? item.currentRaw : item.current, item.type);
+      const in3mFormatted = formatMarketValue(item.in3mRaw !== null && item.in3mRaw !== undefined ? item.in3mRaw : item.in3m, item.type);
+      const in12mFormatted = formatMarketValue(item.in12mRaw !== null && item.in12mRaw !== undefined ? item.in12mRaw : item.in12m, item.type);
       const trendBadge = getMarketTrendBadge(item.current, item.in12m, item.type);
 
       return `
@@ -1350,9 +1393,9 @@ function exportA4Report() {
     items.forEach(item => {
       const isCH = item.label.includes('(CH)') || item.label.includes('CHF');
       const bg = isCH ? '#F8FAFD' : null;
-      const curStr = formatMarketValue(item.current, item.type);
-      const in3mStr = formatMarketValue(item.in3m, item.type);
-      const in12mStr = formatMarketValue(item.in12m, item.type);
+      const curStr = formatMarketValue(item.currentRaw !== null && item.currentRaw !== undefined ? item.currentRaw : item.current, item.type);
+      const in3mStr = formatMarketValue(item.in3mRaw !== null && item.in3mRaw !== undefined ? item.in3mRaw : item.in3m, item.type);
+      const in12mStr = formatMarketValue(item.in12mRaw !== null && item.in12mRaw !== undefined ? item.in12mRaw : item.in12m, item.type);
 
       let deltaStr = '-';
       let deltaStyle = 'tdCenter';

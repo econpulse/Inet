@@ -16,9 +16,9 @@
   {
     "type": "cb",
     "label": "Fed Funds Rate (US)",
-    "current": 4.75,
-    "in3m": 4.25,
-    "in12m": 3.75
+    "current": "4.75-5.00",
+    "in3m": "4.25-4.50",
+    "in12m": "3.75-4.00"
   },
   {
     "type": "cb",

@@ -5,7 +5,7 @@ format:
     theme: none
     minimal: true
     page-layout: custom
-    embed-resources: true
+    embed-resources: false
     css: assets/styles.css
 ---
 
@@ -82,6 +82,19 @@ format:
 # ")
 # jsonlite::write_json(df_prognosen, "data/prognosen.json", pretty = TRUE, auto_unbox = TRUE)
 
+# 5. Finanzmarktprognosen (Leitzinsen, Renditen, Wechselkurse) abfragen & schreiben
+# df_finanzmarkt <- dbGetQuery(con, "
+#   SELECT 
+#     typ AS type,
+#     label,
+#     wert_aktuell AS current,
+#     prognose_3m AS in3m,
+#     prognose_12m AS in12m
+#   FROM v_finanzmarkt_prognosen
+#   ORDER BY sort_gruppe, sort_id
+# ")
+# jsonlite::write_json(df_finanzmarkt, "data/finanzmarkt_prognosen.json", pretty = TRUE, auto_unbox = TRUE)
+
 # dbDisconnect(con)
 ```
 
@@ -92,8 +105,8 @@ format:
   <header class="lukb-header">
     <div class="lukb-header-top">
       <div class="lukb-title-group">
-        <h1>Makro- & Zentralbank-Dashboard</h1>
-        <p>Wöchentlicher Konjunkturkalender, 3-Jahres-Prognosen und Notenbank-Zeitstrahl</p>
+        <h1>Makro- & Finanzmarkt-Dashboard</h1>
+        <p>Wöchentlicher Konjunkturkalender, 3-Jahres-Makroprognosen, Finanzmarktprognosen und Notenbank-Zeitstrahl</p>
       </div>
       <div class="lukb-header-actions">
         <button type="button" id="btn-export-pdf" class="lukb-btn-export" title="Erzeuge 1-seitiges A4-PDF mit allen Tabellen">
@@ -104,7 +117,7 @@ format:
     </div>
   </header>
 
-  <!-- OBERER BEREICH: 2-SPALTIG (LINKS: KONJUNKTURDATEN | RECHTS: PROGNOSEN) -->
+  <!-- OBERER BEREICH: 2-SPALTIG (LINKS: KONJUNKTURDATEN | RECHTS: BIP-/INFLATIONSPROGNOSEN) -->
   <div class="lukb-grid-2col">
     
     <!-- LINKS: KONJUNKTURDATEN DER LAUFENDEN WOCHE -->
@@ -153,6 +166,29 @@ format:
     </section>
 
   </div>
+
+  <!-- MITTLERER BEREICH: FINANZMARKTPROGNOSEN (3 TABELLEN NEBENEINANDER: LEITZINSEN, RENDITEN, WECHSELKURSE) -->
+  <section id="section-market-forecasts" class="lukb-card">
+    <div class="lukb-card-header">
+      <h2 class="lukb-card-title">
+        <span class="icon">📈</span>
+        Finanzmarktprognosen
+      </h2>
+      <div class="lukb-controls">
+        <span style="font-size: 12px; color: var(--text-muted);">Ausblick auf Sicht 3 Monate (3M) und 12 Monate (12M)</span>
+      </div>
+    </div>
+
+    <!-- 3 Side-by-Side Tables Container -->
+    <div class="lukb-card-body">
+      <div id="market-forecasts-table-container"></div>
+    </div>
+
+    <div class="lukb-footer-note">
+      <span>Quelle: LUKB Research</span>
+      <span>Segmente: Leitzinsen, Renditen 10J, Wechselkurse</span>
+    </div>
+  </section>
 
   <!-- UNTERER BEREICH: ZENTRALBANKEN-ZEITSTRAHL (VOLLBREITE) -->
   <section id="section-cb" class="lukb-card berry-top">

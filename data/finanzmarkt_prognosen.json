@@ -1,0 +1,107 @@
+[
+  {
+    "type": "cb",
+    "label": "SNB Leitzins (CH)",
+    "current": 1.0,
+    "in3m": 0.75,
+    "in12m": 0.75
+  },
+  {
+    "type": "cb",
+    "label": "EZB Einlagensatz (EU)",
+    "current": 3.5,
+    "in3m": 3.25,
+    "in12m": 2.75
+  },
+  {
+    "type": "cb",
+    "label": "Fed Funds Rate (US)",
+    "current": 4.75,
+    "in3m": 4.25,
+    "in12m": 3.75
+  },
+  {
+    "type": "cb",
+    "label": "BoE Bank Rate (GB)",
+    "current": 5.0,
+    "in3m": 4.75,
+    "in12m": 4.0
+  },
+  {
+    "type": "cb",
+    "label": "BoJ Policy Rate (JP)",
+    "current": 0.25,
+    "in3m": 0.5,
+    "in12m": 0.75
+  },
+  {
+    "type": "yield",
+    "label": "10J Eidgenossenschaft (CH)",
+    "current": 0.45,
+    "in3m": 0.5,
+    "in12m": 0.6
+  },
+  {
+    "type": "yield",
+    "label": "10J Bundesanleihe (DE)",
+    "current": 2.15,
+    "in3m": 2.2,
+    "in12m": 2.3
+  },
+  {
+    "type": "yield",
+    "label": "10J US Treasury (US)",
+    "current": 3.75,
+    "in3m": 3.8,
+    "in12m": 3.9
+  },
+  {
+    "type": "yield",
+    "label": "10J Gilt (GB)",
+    "current": 3.9,
+    "in3m": 3.95,
+    "in12m": 4.0
+  },
+  {
+    "type": "yield",
+    "label": "10J JGB (JP)",
+    "current": 0.85,
+    "in3m": 0.95,
+    "in12m": 1.1
+  },
+  {
+    "type": "fx",
+    "label": "EUR/CHF",
+    "current": 0.94,
+    "in3m": 0.95,
+    "in12m": 0.96
+  },
+  {
+    "type": "fx",
+    "label": "USD/CHF",
+    "current": 0.85,
+    "in3m": 0.86,
+    "in12m": 0.87
+  },
+  {
+    "type": "fx",
+    "label": "GBP/CHF",
+    "current": 1.12,
+    "in3m": 1.11,
+    "in12m": 1.1
+  },
+  {
+    "type": "fx",
+    "label": "EUR/USD",
+    "current": 1.11,
+    "in3m": 1.1,
+    "in12m": 1.1
+  },
+  {
+    "type": "fx",
+    "label": "USD/JPY",
+    "current": 142.5,
+    "in3m": 140.0,
+    "in12m": 135.0
+  }
+]

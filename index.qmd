@@ -160,8 +160,7 @@ format:
       </div>
 
       <div class="lukb-footer-note">
-        <span>Quelle: LUKB Research & Consensus</span>
-        <span>Ausblick 2025–2027</span>
+        <span>Quelle: LUKB</span>
       </div>
     </section>
 
@@ -172,10 +171,9 @@ format:
     <div class="lukb-card-header">
       <h2 class="lukb-card-title">
         <span class="icon">📈</span>
-        Finanzmarktprognosen
+        Leitzins- und Finanzmarktprognosen
       </h2>
       <div class="lukb-controls">
-        <span style="font-size: 12px; color: var(--text-muted);">Ausblick auf Sicht 3 Monate (3M) und 12 Monate (12M)</span>
       </div>
     </div>
 
@@ -185,8 +183,7 @@ format:
     </div>
 
     <div class="lukb-footer-note">
-      <span>Quelle: LUKB Research</span>
-      <span>Segmente: Leitzinsen, Renditen 10J, Wechselkurse</span>
+      <span>Quelle: LUKB</span>
     </div>
   </section>
 
@@ -195,10 +192,9 @@ format:
     <div class="lukb-card-header">
       <h2 class="lukb-card-title">
         <span class="icon">🏛️</span>
-        Zentralbank-Zinsentscheide (Zeitstrahl)
+        Zentralbank-Zinsentscheide
       </h2>
       <div class="lukb-controls">
-        <span style="font-size: 12px; color: var(--text-muted);">Proportionale Timeline (heute - 30 Tage bis Ende 2027)</span>
       </div>
     </div>
 
@@ -226,7 +222,6 @@ format:
 
     <div class="lukb-footer-note">
       <span>Auswahl: SNB, US Fed, EZB, BoJ, BoE, BoC, RBA, Norges Bank, Riksbank, RBNZ</span>
-      <span>Interaktiver Zeitstrahl: Horizontales Scrollen & Tooltip bei Mouseover</span>
     </div>
   </section>
 

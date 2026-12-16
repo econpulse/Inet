@@ -288,7 +288,7 @@ function renderMacroCalendar(rawData, updateDropdown = true) {
     return `
       <tr class="${trClass}">
         <td style="white-space: nowrap; width: 110px;">${dateDisplay}</td>
-        <td style="width: 55px; text-align: left;">${timeDisplay}</td>
+        <td class="num" style="width: 55px; text-align: right;">${timeDisplay}</td>
         <td style="width: 120px;">${getCountryBadge(item.land_code, item.land)}</td>
         <td style="font-weight: 600; color: var(--lukb-blue-900);">
           ${item.indikator}
@@ -305,7 +305,7 @@ function renderMacroCalendar(rawData, updateDropdown = true) {
       <thead>
         <tr>
           <th style="width: 110px;">Datum</th>
-          <th style="width: 55px;">Zeit</th>
+          <th class="num" style="width: 55px; text-align: right;">Zeit</th>
           <th style="width: 120px;">Land</th>
           <th>Indikator</th>
           <th style="width: 75px;">Periode</th>
@@ -680,9 +680,9 @@ function renderCentralBankTimeline(events, todayStr) {
   // Selected central banks in order
   const activeBankConfigs = CENTRAL_BANKS_CONFIG.filter(cfg => DashboardState.selectedBanks.has(cfg.id));
 
-  // Determine next upcoming meeting for special visual accent
+  // Determine next upcoming meeting date for special visual accent (all banks on that date)
   const futureSorted = filtered.filter(d => d.datum >= todayStr).sort((a, b) => a.datum.localeCompare(b.datum));
-  const nextMeetingKey = futureSorted.length > 0 ? `${futureSorted[0].bank}_${futureSorted[0].datum}` : '';
+  const nextMeetingDate = futureSorted.length > 0 ? futureSorted[0].datum : '';
 
   // Rows for each central bank
   const rowsHtml = activeBankConfigs.map(cfg => {
@@ -695,7 +695,7 @@ function renderCentralBankTimeline(events, todayStr) {
       const daysDiff = (evDate - startDate) / (1000 * 60 * 60 * 24);
       const leftPx = Math.round(daysDiff * pxPerDay);
       const isPast = ev.datum < todayStr;
-      const isNext = `${ev.bank}_${ev.datum}` === nextMeetingKey;
+      const isNext = ev.datum === nextMeetingDate;
 
       let nodeCls = 'cb-timeline-node';
       if (isPast) nodeCls += ' is-past-node';
@@ -748,9 +748,6 @@ function renderCentralBankTimeline(events, todayStr) {
       <span style="display: inline-flex; align-items: center; gap: 6px;">
         <span style="width: 12px; height: 2px; background-color: var(--lukb-berry-600); display: inline-block;"></span>
         <span>Heute-Linie</span>
-      </span>
-      <span style="margin-left: auto; color: var(--text-muted); font-size: 11.5px;">
-        ↔️ Horizontal scrollbar
       </span>
     </div>
 
@@ -932,7 +929,7 @@ function renderForecasts(raw) {
       const cls = isNeg ? 'forecast-val negative' : (isSpecial ? 'forecast-val special' : 'forecast-val');
       return `
         <td class="num" style="width: 12%; border-left: ${idx === 0 ? '1px solid #CBD5E1' : 'none'};">
-          <span class="${cls}">${val.toFixed(1)}%</span>
+          <span class="${cls}">${val.toFixed(1)}</span>
         </td>
       `;
     }).join('');
@@ -952,7 +949,7 @@ function renderForecasts(raw) {
       const cls = isNeg ? 'forecast-val negative' : 'forecast-val berry';
       return `
         <td class="num" style="width: 12%; border-left: ${idx === 0 ? '1px solid #CBD5E1' : 'none'};">
-          <span class="${cls}">${val.toFixed(1)}%</span>
+          <span class="${cls}">${val.toFixed(1)}</span>
         </td>
       `;
     }).join('');
@@ -1077,7 +1074,7 @@ function formatMarketValue(val, type) {
     const minVal = parseFloat(rangeMatch[1].replace(/,/g, '.'));
     const maxVal = parseFloat(rangeMatch[2].replace(/,/g, '.'));
     if (!isNaN(minVal) && !isNaN(maxVal)) {
-      return `${minVal.toFixed(2)}-${maxVal.toFixed(2)}%`;
+      return `${minVal.toFixed(2)}-${maxVal.toFixed(2)}`;
     }
     return str;
   }
@@ -1086,7 +1083,7 @@ function formatMarketValue(val, type) {
   if (isNaN(num)) return str;
 
   if (type === 'cb' || type === 'yield') {
-    return `${num.toFixed(2)}%`;
+    return `${num.toFixed(2)}`;
   }
   if (type === 'fx') {
     return num >= 10 ? num.toFixed(2) : num.toFixed(4).replace(/00$/, '0').replace(/\.([0-9]{2})0$/, '.$1');
@@ -1104,7 +1101,7 @@ function getMarketTrendBadge(current, in12m, type) {
   }
 
   if (type === 'cb' || type === 'yield') {
-    const diffStr = (diff >= 0 ? '+' : '') + diff.toFixed(2) + '%';
+    const diffStr = (diff >= 0 ? '+' : '') + diff.toFixed(2);
     if (diff > 0) {
       return `<span class="trend-pill alert" title="Steigend (+${diff.toFixed(2)}%-Punkte)">↗ ${diffStr}</span>`;
     } else {
@@ -1155,13 +1152,13 @@ function renderMarketForecasts(raw) {
           <td style="font-weight: ${isSpecial ? '700' : '600'}; color: var(--lukb-blue-900); white-space: nowrap;">
             ${getMarketBadge(item)}
           </td>
-          <td class="num" style="font-family: monospace; color: var(--text-dark);">
+          <td class="center" style="font-family: monospace; color: var(--text-dark);">
             ${currentFormatted}
           </td>
-          <td class="num" style="font-family: monospace; color: var(--lukb-blue-800); font-weight: 600;">
+          <td class="center" style="font-family: monospace; color: var(--lukb-blue-800); font-weight: 600;">
             ${in3mFormatted}
           </td>
-          <td class="num" style="font-family: monospace; color: var(--lukb-berry-600); font-weight: 700;">
+          <td class="center" style="font-family: monospace; color: var(--lukb-berry-600); font-weight: 700;">
             ${in12mFormatted}
           </td>
           <td class="center">
@@ -1185,9 +1182,9 @@ function renderMarketForecasts(raw) {
             <thead>
               <tr>
                 <th>Instrument</th>
-                <th class="num">Aktuell</th>
-                <th class="num" style="color: var(--lukb-blue-900);">in 3M</th>
-                <th class="num" style="color: var(--lukb-berry-600);">in 12M</th>
+                <th class="center">Aktuell</th>
+                <th class="center" style="color: var(--lukb-blue-900);">in 3M</th>
+                <th class="center" style="color: var(--lukb-berry-600);">in 12M</th>
                 <th class="center">Δ 12M</th>
               </tr>
             </thead>
@@ -1289,6 +1286,40 @@ const LUKB_LOGO_SVG = `<svg viewBox="0 0 137 32" xmlns="http://www.w3.org/2000/s
 
 let cachedForecastRawData = [];
 
+function formatPubDateLongDE(dateStr) {
+  if (!dateStr) return '';
+  const months = [
+    '', 'Januar', 'Februar', 'März', 'April', 'Mai', 'Juni',
+    'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'
+  ];
+  const parts = String(dateStr).trim().split('-');
+  if (parts.length === 3) {
+    const y = parts[0];
+    const m = parseInt(parts[1], 10);
+    const d = parseInt(parts[2].slice(0, 2), 10);
+    if (!Number.isNaN(m) && !Number.isNaN(d) && m >= 1 && m <= 12) {
+      return `${d}. ${months[m]} ${y}`;
+    }
+  }
+  return dateStr;
+}
+
+function buildLukbTableHeaderRule(colWidth) {
+  return {
+    canvas: [
+      { type: 'line', x1: 0, y1: 0, x2: colWidth, y2: 0, lineWidth: 0.75, lineColor: '#002855' }
+    ],
+    margin: [0, 0, 0, 4.5]
+  };
+}
+
+const LUKB_DEFAULT_DISCLAIMER =
+  'Die in diesem Dokument verwendeten Informationen stammen aus Quellen, welche die Luzerner Kantonalbank als zuverlässig erachtet. ' +
+  'Trotz sorgfältiger Bearbeitung übernimmt die LUKB keine Garantie für die Richtigkeit und Vollständigkeit dieser Veröffentlichung ' +
+  'und der dargestellten Informationen. Die Publikation hat ausschliesslich informativen Charakter und ersetzt keinesfalls die ' +
+  'persönliche Beratung durch unsere Kundenberater vor einem allfälligen Anlage- oder anderen Entscheid. Die Informationen können ' +
+  'sich jederzeit und ohne vorherige Ankündigung ändern.';
+
 function exportA4Report() {
   if (typeof pdfMake === 'undefined') {
     alert('PDF-Bibliothek wird geladen. Bitte einen Augenblick warten oder Internetverbindung prüfen.');
@@ -1296,28 +1327,50 @@ function exportA4Report() {
   }
 
   const todayStr = new Date().toISOString().slice(0, 10);
-  const formattedToday = formatDateDE(todayStr);
+  const formattedPubDate = formatPubDateLongDE(todayStr);
+  const pageMargins = [32, 22, 32, 44];
+  const contentWidth = 841.89 - pageMargins[0] - pageMargins[2]; // A4 Landscape: 777.89pt
+  const colGap = 14;
+  const colWidth = (contentWidth - colGap) / 2; // 381.945pt
 
-  // 1. Prepare Macro Calendar Table Data (Top 8 rows)
+  const lukbTableLayout = (headerRowCount, compact = false) => ({
+    hLineWidth: (i, node) => {
+      if (i === 0) return 0;
+      if (i === headerRowCount || i === node.table.body.length) return 0.75;
+      return 0.4;
+    },
+    vLineWidth: () => 0,
+    hLineColor: (i, node) => (i === headerRowCount || i === node.table.body.length) ? '#1A2433' : '#D6DEE8',
+    paddingLeft: () => compact ? 2.5 : 3,
+    paddingRight: () => compact ? 2.5 : 3,
+    paddingTop: () => compact ? 1.0 : 1.8,
+    paddingBottom: () => compact ? 1.0 : 1.8
+  });
+
+  // 1. Prepare Macro Calendar Table Data (Left Column - full week / up to 35 rows)
   const macroData = normalizeMacroData(cachedMacroRawData || []);
   const macroBody = [
     [
-      { text: 'Datum', style: 'th', width: '20%' },
-      { text: 'Zeit', style: 'th', width: '11%' },
-      { text: 'Land', style: 'th', width: '17%' },
-      { text: 'Indikator', style: 'th', width: '32%' },
-      { text: 'Vorher', style: 'thNum', width: '10%' },
-      { text: 'Erwart.', style: 'thNum', width: '10%' }
+      { text: 'Datum', style: 'th' },
+      { text: 'Zeit', style: 'thNum' },
+      { text: 'Land', style: 'th' },
+      { text: 'Indikator', style: 'th' },
+      { text: 'Vorher', style: 'thNum' },
+      { text: 'Erwart.', style: 'thNum' }
     ]
   ];
 
   let lastDay = '';
-  macroData.slice(0, 9).forEach(item => {
+  const macroNewDayRows = new Set();
+  macroData.slice(0, 35).forEach(item => {
     const isNewDay = item.datumDisplay !== lastDay;
-    if (isNewDay) lastDay = item.datumDisplay;
+    if (isNewDay) {
+      if (macroBody.length > 1) macroNewDayRows.add(macroBody.length);
+      lastDay = item.datumDisplay;
+    }
     macroBody.push([
-      { text: isNewDay ? item.datumDisplay : '', style: isNewDay ? 'tdDate' : 'tdMuted', fillColor: isNewDay ? '#F0F5FA' : null },
-      { text: item.uhrzeit || '-', style: 'tdCode' },
+      { text: isNewDay ? item.datumDisplay : '', style: isNewDay ? 'tdDate' : 'tdMuted', fillColor: isNewDay ? '#F4F7FA' : null },
+      { text: item.uhrzeit || '-', style: 'tdCode', alignment: 'right' },
       { text: item.land || item.land_code, style: 'tdBold' },
       { text: item.indikator, style: 'tdText' },
       { text: item.vorher || '-', style: 'tdNum' },
@@ -1325,11 +1378,30 @@ function exportA4Report() {
     ]);
   });
 
-  // 2. Prepare BIP & Inflation Forecasts Table Data
+  const macroTableLayout = {
+    hLineWidth: (i, node) => {
+      if (i === 0) return 0;
+      if (i === 1 || i === node.table.body.length) return 0.75;
+      if (macroNewDayRows.has(i)) return 0.85;
+      return 0.35;
+    },
+    vLineWidth: () => 0,
+    hLineColor: (i, node) => {
+      if (i === 1 || i === node.table.body.length) return '#1A2433';
+      if (macroNewDayRows.has(i)) return '#0A94F2';
+      return '#E2E8F0';
+    },
+    paddingLeft: () => 3,
+    paddingRight: () => 3,
+    paddingTop: () => 1.8,
+    paddingBottom: () => 1.8
+  };
+
+  // 2. Prepare BIP & Inflation Forecasts Table Data (Right Column Top)
   const forecastObj = normalizeForecasts(cachedForecastRawData || []);
   const forecastBody = [
     [
-      { text: 'Land', style: 'th', rowSpan: 2 },
+      { text: 'Land', style: 'thCompact', rowSpan: 2 },
       { text: 'BIP-Wachstum (%)', style: 'thGroupBlue', colSpan: 3, alignment: 'center' },
       {}, {},
       { text: 'Inflation / CPI (%)', style: 'thGroupBerry', colSpan: 3, alignment: 'center' },
@@ -1350,28 +1422,28 @@ function exportA4Report() {
     forecastObj.daten.forEach(row => {
       const isSpecial = row.land === 'Schweiz' || row.land === 'Welt';
       const isWelt = row.land === 'Welt';
-      const bg = isSpecial ? '#F8FAFD' : null;
+      const bg = isSpecial ? '#E4F4FE' : null;
       forecastBody.push([
-        { text: row.land, style: isSpecial ? 'tdBoldBlue' : 'tdText', fillColor: bg },
-        { text: row.bip['2025'] !== undefined ? `${row.bip['2025'].toFixed(1)}%` : '-', style: 'tdNum', fillColor: bg },
-        { text: row.bip['2026'] !== undefined ? `${row.bip['2026'].toFixed(1)}%` : '-', style: 'tdNum', fillColor: bg },
-        { text: row.bip['2027'] !== undefined ? `${row.bip['2027'].toFixed(1)}%` : '-', style: isSpecial ? 'tdNumBold' : 'tdNum', fillColor: bg },
-        { text: !isWelt && row.inflation['2025'] !== undefined ? `${row.inflation['2025'].toFixed(1)}%` : '-', style: 'tdNum', fillColor: bg },
-        { text: !isWelt && row.inflation['2026'] !== undefined ? `${row.inflation['2026'].toFixed(1)}%` : '-', style: 'tdNum', fillColor: bg },
-        { text: !isWelt && row.inflation['2027'] !== undefined ? `${row.inflation['2027'].toFixed(1)}%` : '-', style: isSpecial ? 'tdNumBerryBold' : 'tdNumBerry', fillColor: bg }
+        { text: row.land, style: isSpecial ? 'tdBoldBlueC' : 'tdTextC', fillColor: bg },
+        { text: row.bip['2025'] !== undefined ? row.bip['2025'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
+        { text: row.bip['2026'] !== undefined ? row.bip['2026'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
+        { text: row.bip['2027'] !== undefined ? row.bip['2027'].toFixed(1) : '-', style: isSpecial ? 'tdNumBoldC' : 'tdNumC', fillColor: bg },
+        { text: !isWelt && row.inflation['2025'] !== undefined ? row.inflation['2025'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
+        { text: !isWelt && row.inflation['2026'] !== undefined ? row.inflation['2026'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
+        { text: !isWelt && row.inflation['2027'] !== undefined ? row.inflation['2027'].toFixed(1) : '-', style: isSpecial ? 'tdNumBerryBoldC' : 'tdNumBerryC', fillColor: bg }
       ]);
     });
   }
 
-  // 3. Prepare Financial Market Forecasts Table Data (3 Segments)
+  // 3. Prepare Financial Market Forecasts Table Data (Right Column Middle)
   const marketData = normalizeMarketForecasts(cachedMarketForecastRawData || []);
   const marketBody = [
     [
-      { text: 'Instrument / Währung', style: 'th', width: '38%' },
-      { text: 'Aktuell', style: 'thNum', width: '15%' },
-      { text: 'in 3M', style: 'thSubBlue', width: '15%' },
-      { text: 'in 12M', style: 'thSubBerry', width: '16%' },
-      { text: 'Δ 12M', style: 'thCenter', width: '16%' }
+      { text: 'Instrument / Währung', style: 'thCompact' },
+      { text: 'Aktuell', style: 'thNumC' },
+      { text: 'in 3M', style: 'thSubBlue' },
+      { text: 'in 12M', style: 'thSubBerry' },
+      { text: 'Δ 12M', style: 'thCenterC' }
     ]
   ];
 
@@ -1383,7 +1455,7 @@ function exportA4Report() {
     marketBody.push([
       {
         text: `${seg.title.toUpperCase()} (${seg.unit})`,
-        style: seg.id === 'cb' ? 'thGroupBlue' : (seg.id === 'yield' ? 'thGroupBerry' : 'thGroupBlue'),
+        style: seg.id === 'yield' ? 'thGroupBerry' : 'thGroupBlue',
         colSpan: 5,
         alignment: 'left'
       },
@@ -1392,68 +1464,86 @@ function exportA4Report() {
 
     items.forEach(item => {
       const isCH = item.label.includes('(CH)') || item.label.includes('CHF');
-      const bg = isCH ? '#F8FAFD' : null;
-      const curStr = formatMarketValue(item.currentRaw !== null && item.currentRaw !== undefined ? item.currentRaw : item.current, item.type);
-      const in3mStr = formatMarketValue(item.in3mRaw !== null && item.in3mRaw !== undefined ? item.in3mRaw : item.in3m, item.type);
-      const in12mStr = formatMarketValue(item.in12mRaw !== null && item.in12mRaw !== undefined ? item.in12mRaw : item.in12m, item.type);
+      const bg = isCH ? '#E4F4FE' : null;
+      const stripPct = (s) => (item.type === 'cb' || item.type === 'yield') ? String(s).replace(/%/g, '') : s;
+      const curStr = stripPct(formatMarketValue(item.currentRaw !== null && item.currentRaw !== undefined ? item.currentRaw : item.current, item.type));
+      const in3mStr = stripPct(formatMarketValue(item.in3mRaw !== null && item.in3mRaw !== undefined ? item.in3mRaw : item.in3m, item.type));
+      const in12mStr = stripPct(formatMarketValue(item.in12mRaw !== null && item.in12mRaw !== undefined ? item.in12mRaw : item.in12m, item.type));
 
       let deltaStr = '-';
-      let deltaStyle = 'tdCenter';
+      let deltaStyle = 'tdCenterC';
       if (item.current !== null && item.in12m !== null) {
         const diff = item.in12m - item.current;
         if (item.type === 'cb' || item.type === 'yield') {
-          deltaStr = (diff >= 0 ? '+' : '') + diff.toFixed(2) + '%';
-          deltaStyle = diff > 0 ? 'tdNumBerry' : (diff < 0 ? 'tdNumBlue' : 'tdCenter');
+          deltaStr = (diff >= 0 ? '+' : '') + diff.toFixed(2);
+          deltaStyle = diff > 0 ? 'tdNumBerryC' : (diff < 0 ? 'tdNumBlueC' : 'tdCenterC');
         } else if (item.type === 'fx') {
           const pct = ((diff / item.current) * 100).toFixed(1);
           deltaStr = (diff >= 0 ? '+' : '') + pct + '%';
-          deltaStyle = diff > 0 ? 'tdNumBlue' : (diff < 0 ? 'tdNumBerry' : 'tdCenter');
+          deltaStyle = diff > 0 ? 'tdNumBlueC' : (diff < 0 ? 'tdNumBerryC' : 'tdCenterC');
         }
       }
 
       marketBody.push([
-        { text: item.label, style: isCH ? 'tdBoldBlue' : 'tdText', fillColor: bg },
-        { text: curStr, style: 'tdNum', fillColor: bg },
-        { text: in3mStr, style: 'tdNumBold', fillColor: bg },
-        { text: in12mStr, style: 'tdNumBerryBold', fillColor: bg },
+        { text: item.label, style: isCH ? 'tdBoldBlueC' : 'tdTextC', fillColor: bg },
+        { text: curStr, style: 'tdNumC', fillColor: bg },
+        { text: in3mStr, style: 'tdNumBoldC', fillColor: bg },
+        { text: in12mStr, style: 'tdNumBerryBoldC', fillColor: bg },
         { text: deltaStr, style: deltaStyle, fillColor: bg }
       ]);
     });
   });
 
-  // 4. Prepare Central Bank Upcoming Meetings Data
+  // 4. Prepare Central Bank Upcoming Meetings Data (Right Column Bottom)
   const cbEvents = (cachedCbEvents || [])
     .filter(d => DashboardState.selectedBanks.has(d.bank) && d.datum >= todayStr)
     .sort((a, b) => a.datum.localeCompare(b.datum))
-    .slice(0, 10);
+    .slice(0, 8);
 
   const cbBody = [
     [
-      { text: 'Zentralbank', style: 'th', width: '20%' },
-      { text: 'Institution / Land', style: 'th', width: '32%' },
-      { text: 'Datum', style: 'th', width: '20%' },
-      { text: 'Woche', style: 'thCenter', width: '12%' },
-      { text: 'Fälligkeit', style: 'thNum', width: '16%' }
+      { text: 'Zentralbank', style: 'thCompact' },
+      { text: 'Institution / Land', style: 'thCompact' },
+      { text: 'Datum', style: 'thCompact' },
+      { text: 'Woche', style: 'thCenterC' },
+      { text: 'Fälligkeit', style: 'thNumC' }
     ]
   ];
 
   cbEvents.forEach(item => {
     const countdown = getRelativeTimeBadge(item.datum, todayStr).replace(/<[^>]*>/g, '');
     cbBody.push([
-      { text: `${item.bank} (${item.land_code})`, style: 'tdBold' },
-      { text: item.name || item.bank, style: 'tdText' },
-      { text: formatDateDE(item.datum), style: 'tdText' },
-      { text: `KW ${getISOWeek(item.datum)}`, style: 'tdCenter' },
-      { text: countdown, style: 'tdNumBerry' }
+      { text: `${item.bank} (${item.land_code})`, style: 'tdBoldC' },
+      { text: item.name || item.bank, style: 'tdTextC' },
+      { text: formatDateDE(item.datum), style: 'tdTextC' },
+      { text: `KW ${getISOWeek(item.datum)}`, style: 'tdCenterC' },
+      { text: countdown, style: 'tdNumBerryC' }
     ]);
   });
 
   const docDefinition = {
     pageSize: 'A4',
-    pageOrientation: 'portrait',
-    pageMargins: [22, 12, 22, 10],
+    pageOrientation: 'landscape',
+    pageMargins,
+    footer: (currentPage, pageCount) => ({
+      margin: [pageMargins[0], 0, pageMargins[2], 0],
+      stack: [
+        {
+          canvas: [
+            { type: 'line', x1: 0, y1: 0, x2: contentWidth, y2: 0, lineWidth: 0.5, lineColor: '#1A2433' }
+          ],
+          margin: [0, 0, 0, 4]
+        },
+        {
+          columns: [
+            { text: LUKB_DEFAULT_DISCLAIMER, style: 'footerDisclaimer', width: '*', margin: [0, 0, 12, 0] },
+            { text: `${currentPage}/${pageCount}`, style: 'footerPage', width: 'auto', alignment: 'right' }
+          ]
+        }
+      ]
+    }),
     content: [
-      // Top Header
+      // Top Header (analog render-standard-header aus LUKB Article-Editor, ohne Lead und ohne Autor)
       {
         columns: [
           {
@@ -1461,13 +1551,7 @@ function exportA4Report() {
             stack: [
               {
                 svg: LUKB_LOGO_SVG,
-                width: 123,
-                margin: [0, 0, 0, 24]
-              },
-              {
-                text: 'Datenkalender und LUKB-Prognosen',
-                style: 'docTitle',
-                margin: [0, 0, 0, 2]
+                width: 114
               }
             ]
           },
@@ -1475,55 +1559,53 @@ function exportA4Report() {
             width: 'auto',
             alignment: 'right',
             stack: [
-              { text: `Stand: ${formattedToday}`, style: 'metaDate', margin: [0, 2, 0, 0] }
+              { text: 'Investment Office', style: 'brandSeries', margin: [0, 1, 0, 1.5] },
+              { text: formattedPubDate, style: 'metaDate' }
             ]
           }
         ]
       },
       {
-        canvas: [
-          { type: 'line', x1: 0, y1: 3, x2: 551, y2: 3, lineWidth: 2, lineColor: '#003B6D' },
-          { type: 'line', x1: 0, y1: 6, x2: 551, y2: 6, lineWidth: 1, lineColor: '#B31F59' }
-        ],
-        margin: [0, 0, 0, 6]
+        text: 'Konjunkturkalender und LUKB-Prognosen',
+        style: 'docTitle',
+        margin: [0, 6, 0, 8]
       },
-      // Top Section: 2 Columns Layout (Macro left, BIP-/CPI-Forecasts right)
+      // Landscape 2-Column Body: Left = Konjunkturdaten, Right = 3 stacked forecast/CB tables
       {
-        columnGap: 10,
+        columnGap: colGap,
         columns: [
-          // Left Column: Macro Calendar (50% width)
+          // Left Column: Konjunkturdaten-Tabelle (alle Zeilen der Woche)
           {
             width: '50%',
             stack: [
+              buildLukbTableHeaderRule(colWidth),
               {
                 text: 'Konjunkturdaten (Laufende Woche)',
-                style: 'sectionHeaderBlue'
+                style: 'tableTitle'
               },
               {
                 table: {
                   headerRows: 1,
-                  widths: ['22%', '12%', '18%', '30%', '9%', '9%'],
+                  widths: ['17%', '9%', '15%', '41%', '9%', '9%'],
                   body: macroBody
                 },
-                layout: {
-                  hLineWidth: (i) => (i === 0 || i === 1) ? 1.2 : 0.4,
-                  vLineWidth: () => 0,
-                  hLineColor: (i) => (i === 1) ? '#003B6D' : '#E2E8F0',
-                  paddingLeft: () => 2.2,
-                  paddingRight: () => 2.2,
-                  paddingTop: () => 1.4,
-                  paddingBottom: () => 1.4
-                }
+                layout: macroTableLayout
+              },
+              {
+                text: 'Quelle: LSEG, Luzerner Kantonalbank',
+                style: 'tableSource'
               }
             ]
           },
-          // Right Column: BIP-/CPI-Forecasts (50% width)
+          // Right Column: 3 Tabellen untereinander
           {
             width: '50%',
             stack: [
+              // 1. LUKB Konjunkturprognosen
+              buildLukbTableHeaderRule(colWidth),
               {
-                text: 'BIP- & Inflationsprognosen (Konsensus)',
-                style: 'sectionHeaderBlue'
+                text: 'LUKB Konjunkturprognosen',
+                style: 'tableTitleCompact'
               },
               {
                 table: {
@@ -1531,33 +1613,14 @@ function exportA4Report() {
                   widths: ['25%', '12.5%', '12.5%', '12.5%', '12.5%', '12.5%', '12.5%'],
                   body: forecastBody
                 },
-                layout: {
-                  hLineWidth: (i) => (i === 0 || i === 2) ? 1.2 : 0.4,
-                  vLineWidth: (i) => (i === 1 || i === 4) ? 0.8 : 0,
-                  hLineColor: (i) => (i === 2) ? '#003B6D' : '#E2E8F0',
-                  vLineColor: () => '#CBD5E1',
-                  paddingLeft: () => 2.2,
-                  paddingRight: () => 2.2,
-                  paddingTop: () => 1.4,
-                  paddingBottom: () => 1.4
-                }
-              }
-            ]
-          }
-        ]
-      },
-      // Bottom Section: 2 Columns Layout (Finanzmarktprognosen left, Central Banks right)
-      {
-        margin: [0, 8, 0, 0],
-        columnGap: 10,
-        columns: [
-          // Left Column: Finanzmarktprognosen (3 Segmente)
-          {
-            width: '50%',
-            stack: [
+                layout: lukbTableLayout(2, true),
+                margin: [0, 0, 0, 6]
+              },
+              // 2. LUKB Finanzmarktprognosen
+              buildLukbTableHeaderRule(colWidth),
               {
-                text: 'Finanzmarktprognosen (Leitzinsen, Renditen & FX)',
-                style: 'sectionHeaderBerry'
+                text: 'LUKB Finanzmarktprognosen',
+                style: 'tableTitleCompact'
               },
               {
                 table: {
@@ -1565,85 +1628,72 @@ function exportA4Report() {
                   widths: ['38%', '15%', '15%', '16%', '16%'],
                   body: marketBody
                 },
-                layout: {
-                  hLineWidth: (i) => (i === 0 || i === 1) ? 1.2 : 0.4,
-                  vLineWidth: () => 0,
-                  hLineColor: (i) => (i === 1) ? '#B31F59' : '#E2E8F0',
-                  paddingLeft: () => 2.2,
-                  paddingRight: () => 2.2,
-                  paddingTop: () => 1.3,
-                  paddingBottom: () => 1.3
-                }
-              }
-            ]
-          },
-          // Right Column: Anstehende Zentralbank-Entscheide
-          {
-            width: '50%',
-            stack: [
+                layout: lukbTableLayout(1, true),
+                margin: [0, 0, 0, 6]
+              },
+              // 3. Anstehende Notenbank-Zinsentscheide
+              buildLukbTableHeaderRule(colWidth),
               {
-                text: 'Anstehende Notenbank-Zinsentscheide (Zentralbanken)',
-                style: 'sectionHeaderBerry'
+                text: 'Anstehende Notenbank-Zinsentscheide',
+                style: 'tableTitleCompact'
               },
               {
                 table: {
                   headerRows: 1,
-                  widths: ['20%', '32%', '20%', '12%', '16%'],
+                  widths: ['19%', '35%', '19%', '12%', '15%'],
                   body: cbBody
                 },
-                layout: {
-                  hLineWidth: (i) => (i === 0 || i === 1) ? 1.2 : 0.4,
-                  vLineWidth: () => 0,
-                  hLineColor: (i) => (i === 1) ? '#B31F59' : '#E2E8F0',
-                  paddingLeft: () => 2.5,
-                  paddingRight: () => 2.5,
-                  paddingTop: () => 1.8,
-                  paddingBottom: () => 1.8
-                }
+                layout: lukbTableLayout(1, true)
+              },
+              {
+                text: 'Quelle: Notenbanken',
+                style: 'tableSourceCompact'
               }
             ]
           }
         ]
-      },
-      // Footer
-      {
-        margin: [0, 8, 0, 0],
-        columns: [
-          { text: 'Datenquelle: LUKB, LSEG, Zentralbanken | Alle Angaben ohne Gewähr', style: 'footerText' },
-          { text: 'Seite 1 / 1', style: 'footerText', alignment: 'right' }
-        ]
       }
     ],
     styles: {
-      brandLogo: { fontSize: 12.5, bold: true, color: '#B31F59' },
-      brandSub: { fontSize: 10.5, bold: true, color: '#003B6D' },
-      docTitle: { fontSize: 12.5, bold: true, color: '#003B6D' },
-      docSub: { fontSize: 7, color: '#64748B', margin: [0, 1, 0, 0] },
-      metaDate: { fontSize: 8.5, bold: true, color: '#003B6D' },
-      metaBadge: { fontSize: 6.5, color: '#64748B' },
-      sectionHeaderBlue: { fontSize: 8, bold: true, color: '#003B6D', margin: [0, 0, 0, 2.5] },
-      sectionHeaderBerry: { fontSize: 8, bold: true, color: '#B31F59', margin: [0, 0, 0, 2.5] },
-      th: { fontSize: 6.3, bold: true, color: '#003B6D', fillColor: '#F0F5FA' },
-      thNum: { fontSize: 6.3, bold: true, color: '#003B6D', fillColor: '#F0F5FA', alignment: 'right' },
-      thCenter: { fontSize: 6.3, bold: true, color: '#003B6D', fillColor: '#F0F5FA', alignment: 'center' },
-      thGroupBlue: { fontSize: 6.3, bold: true, color: '#003B6D', fillColor: '#E1EDF7' },
-      thGroupBerry: { fontSize: 6.3, bold: true, color: '#B31F59', fillColor: '#FDF0F6' },
-      thSubBlue: { fontSize: 6, bold: true, color: '#003B6D', fillColor: '#F0F5FA', alignment: 'right' },
-      thSubBerry: { fontSize: 6, bold: true, color: '#B31F59', fillColor: '#FDF7FA', alignment: 'right' },
-      tdText: { fontSize: 6.2, color: '#1E293B' },
-      tdBold: { fontSize: 6.2, bold: true, color: '#003B6D' },
-      tdBoldBlue: { fontSize: 6.2, bold: true, color: '#003B6D' },
-      tdCode: { fontSize: 6, color: '#334155' },
-      tdDate: { fontSize: 6.2, bold: true, color: '#003B6D' },
-      tdMuted: { fontSize: 6.2, color: '#94A3B8' },
-      tdCenter: { fontSize: 6.2, alignment: 'center', color: '#003B6D' },
-      tdNum: { fontSize: 6.2, alignment: 'right', color: '#1E293B' },
-      tdNumBold: { fontSize: 6.2, alignment: 'right', bold: true, color: '#003B6D' },
-      tdNumBlue: { fontSize: 6.2, alignment: 'right', bold: true, color: '#0052AE' },
-      tdNumBerry: { fontSize: 6.2, alignment: 'right', bold: true, color: '#B31F59' },
-      tdNumBerryBold: { fontSize: 6.2, alignment: 'right', bold: true, color: '#B31F59' },
-      footerText: { fontSize: 6, color: '#94A3B8' },
-      footerCenter: { fontSize: 6, color: '#64748B', bold: true }
+      brandSeries: { fontSize: 12, bold: true, color: '#0A94F2' },
+      metaDate: { fontSize: 9.5, color: '#0A94F2' },
+      docTitle: { fontSize: 17.5, bold: true, color: '#0A94F2' },
+      tableTitle: { fontSize: 8.8, bold: true, color: '#002855', margin: [0, 0, 0, 4] },
+      tableTitleCompact: { fontSize: 8.2, bold: true, color: '#002855', margin: [0, 0, 0, 2.5] },
+      // Left column (standard) table styles
+      th: { fontSize: 6.4, bold: true, color: '#1A2433' },
+      thNum: { fontSize: 6.4, bold: true, color: '#1A2433', alignment: 'right' },
+      thCenter: { fontSize: 6.4, bold: true, color: '#1A2433', alignment: 'center' },
+      tdText: { fontSize: 6.3, color: '#1A2433' },
+      tdBold: { fontSize: 6.3, bold: true, color: '#002855' },
+      tdCode: { fontSize: 6.1, color: '#5A687C' },
+      tdDate: { fontSize: 6.3, bold: true, color: '#002855' },
+      tdMuted: { fontSize: 6.3, color: '#94A3B8' },
+      tdNum: { fontSize: 6.3, alignment: 'right', color: '#1A2433' },
+      tdNumBerry: { fontSize: 6.3, alignment: 'right', bold: true, color: '#70024C' },
+      // Right column (compact) table styles so all 3 tables fit on 1 A4 landscape page
+      thCompact: { fontSize: 5.6, bold: true, color: '#1A2433' },
+      thNumC: { fontSize: 5.6, bold: true, color: '#1A2433', alignment: 'right' },
+      thCenterC: { fontSize: 5.6, bold: true, color: '#1A2433', alignment: 'center' },
+      thGroupBlue: { fontSize: 5.4, bold: true, color: '#002855', fillColor: '#F4F7FA' },
+      thGroupBerry: { fontSize: 5.4, bold: true, color: '#70024C', fillColor: '#F9F4F7' },
+      thSubBlue: { fontSize: 5.4, bold: true, color: '#005A9C', alignment: 'right' },
+      thSubBerry: { fontSize: 5.4, bold: true, color: '#70024C', alignment: 'right' },
+      tdTextC: { fontSize: 5.5, color: '#1A2433' },
+      tdBoldC: { fontSize: 5.5, bold: true, color: '#002855' },
+      tdBoldBlueC: { fontSize: 5.5, bold: true, color: '#002855' },
+      tdCenterC: { fontSize: 5.5, alignment: 'center', color: '#1A2433' },
+      tdNumC: { fontSize: 5.5, alignment: 'right', color: '#1A2433' },
+      tdNumBoldC: { fontSize: 5.5, alignment: 'right', bold: true, color: '#002855' },
+      tdNumBlueC: { fontSize: 5.5, alignment: 'right', bold: true, color: '#005A9C' },
+      tdNumBerryC: { fontSize: 5.5, alignment: 'right', bold: true, color: '#70024C' },
+      tdNumBerryBoldC: { fontSize: 5.5, alignment: 'right', bold: true, color: '#70024C' },
+      // Table sources
+      tableSource: { fontSize: 5.8, color: '#5A687C', margin: [0, 3, 0, 0] },
+      tableSourceCompact: { fontSize: 5.4, color: '#5A687C', margin: [0, 2.5, 0, 0] },
+      // Footer
+      footerDisclaimer: { fontSize: 6.2, color: '#1A2433', lineHeight: 1.15 },
+      footerPage: { fontSize: 8.5, color: '#5A687C' }
     },
     defaultStyle: {
       font: 'Roboto'

@@ -1098,6 +1098,11 @@ html, body {
   border-bottom: 1px solid var(--border-light);
 }
 
+.market-subcard-body th.center,
+.market-subcard-body td.center {
+  text-align: center;
+}
+
 .segment-badge-unit {
   font-size: 10.5px;
   font-weight: 700;

@@ -1357,11 +1357,67 @@ const LUKB_DEFAULT_DISCLAIMER =
   'persönliche Beratung durch unsere Kundenberater vor einem allfälligen Anlage- oder anderen Entscheid. Die Informationen können ' +
   'sich jederzeit und ohne vorherige Ankündigung ändern.';
 
-function exportA4Report() {
+let pdfCustomFontPromise = null;
+
+function arrayBufferToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+async function ensurePdfCustomFonts() {
+  if (typeof pdfMake === 'undefined') return 'Roboto';
+  if (pdfCustomFontPromise) return pdfCustomFontPromise;
+
+  pdfCustomFontPromise = (async () => {
+    try {
+      const [regRes, boldRes] = await Promise.all([
+        fetch('assets/fonts/YogaSansForLUKB-Regular.ttf'),
+        fetch('assets/fonts/YogaSansForLUKB-Bold.ttf')
+      ]);
+      if (!regRes.ok || !boldRes.ok) {
+        return 'Roboto';
+      }
+      const [regBuf, boldBuf] = await Promise.all([
+        regRes.arrayBuffer(),
+        boldRes.arrayBuffer()
+      ]);
+
+      pdfMake.vfs = pdfMake.vfs || {};
+      pdfMake.vfs['YogaSansForLUKB-Regular.ttf'] = arrayBufferToBase64(regBuf);
+      pdfMake.vfs['YogaSansForLUKB-Bold.ttf'] = arrayBufferToBase64(boldBuf);
+
+      pdfMake.fonts = {
+        ...(pdfMake.fonts || {}),
+        YogaSansLUKB: {
+          normal: 'YogaSansForLUKB-Regular.ttf',
+          bold: 'YogaSansForLUKB-Bold.ttf',
+          italics: 'YogaSansForLUKB-Regular.ttf',
+          bolditalics: 'YogaSansForLUKB-Bold.ttf'
+        }
+      };
+
+      return 'YogaSansLUKB';
+    } catch (e) {
+      console.warn('Yoga Sans for LUKB TTF nicht geladen, Fallback auf Roboto:', e);
+      return 'Roboto';
+    }
+  })();
+
+  return pdfCustomFontPromise;
+}
+
+async function exportA4Report() {
   if (typeof pdfMake === 'undefined') {
     alert('PDF-Bibliothek wird geladen. Bitte einen Augenblick warten oder Internetverbindung prüfen.');
     return;
   }
+
+  const activePdfFont = await ensurePdfCustomFonts();
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const formattedPubDate = formatPubDateLongDE(todayStr);
@@ -1746,7 +1802,7 @@ function exportA4Report() {
       footerPage: { fontSize: 8.5, color: '#5A687C' }
     },
     defaultStyle: {
-      font: 'Roboto'
+      font: activePdfFont
     }
   };
 

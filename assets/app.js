@@ -774,22 +774,25 @@ function renderCentralBankTimeline(events, todayStr) {
 // -------------------------------------------------------------
 // 3. RENDER PROGNOSEN (Normalizer for user json format)
 // -------------------------------------------------------------
+function getForecastDisplayYears(referenceDate = new Date()) {
+  const currentYear = referenceDate.getFullYear();
+  return [String(currentYear - 1), String(currentYear), String(currentYear + 1)];
+}
+
 function normalizeForecasts(raw) {
   if (!raw) return null;
-  if (raw.daten && raw.jahre) return raw;
+  const jahre = getForecastDisplayYears();
+
+  if (raw.daten && raw.jahre) {
+    return {
+      ...raw,
+      jahre
+    };
+  }
 
   if (!Array.isArray(raw)) return null;
 
-  // Extract years dynamically from keys
-  const yearSet = new Set();
-  raw.forEach(row => {
-    Object.keys(row).forEach(k => {
-      if (/^\d{4}$/.test(k)) yearSet.add(k);
-    });
-  });
-  const jahre = Array.from(yearSet).sort();
-
-  // Pivot by geo
+  // Pivot by geo using only the target 3-year window [T-1, T, T+1]
   const geoMap = new Map();
   raw.forEach(row => {
     const geo = row.geo;
@@ -807,18 +810,21 @@ function normalizeForecasts(raw) {
     const varType = (row.var || '').toUpperCase();
 
     jahre.forEach(y => {
-      if (row[y] !== undefined && row[y] !== null) {
-        if (varType === 'BIP' || varType === 'GDP') {
-          target.bip[y] = parseFloat(row[y]);
-        } else if (varType === 'CPI' || varType === 'INFLATION') {
-          target.inflation[y] = parseFloat(row[y]);
+      if (row[y] !== undefined && row[y] !== null && row[y] !== '') {
+        const parsed = parseFloat(row[y]);
+        if (!Number.isNaN(parsed)) {
+          if (varType === 'BIP' || varType === 'GDP') {
+            target.bip[y] = parsed;
+          } else if (varType === 'CPI' || varType === 'INFLATION') {
+            target.inflation[y] = parsed;
+          }
         }
       }
     });
   });
 
   return {
-    jahre: jahre.length > 0 ? jahre : ['2025', '2026', '2027'],
+    jahre,
     daten: Array.from(geoMap.values())
   };
 }
@@ -924,7 +930,15 @@ function renderForecasts(raw) {
       : (row.land === 'Welt' ? 'style="background-color: #FAFCFE; font-weight: 600;"' : '');
 
     const bipCells = years.map((y, idx) => {
-      const val = row.bip[y] !== undefined ? row.bip[y] : 0;
+      const hasVal = row.bip[y] !== undefined && row.bip[y] !== null && !Number.isNaN(row.bip[y]);
+      if (!hasVal) {
+        return `
+          <td class="num" style="width: 12%; border-left: ${idx === 0 ? '1px solid #CBD5E1' : 'none'}; color: var(--text-muted);">
+            <span>-</span>
+          </td>
+        `;
+      }
+      const val = row.bip[y];
       const isNeg = val < 0;
       const cls = isNeg ? 'forecast-val negative' : (isSpecial ? 'forecast-val special' : 'forecast-val');
       return `
@@ -1399,6 +1413,9 @@ function exportA4Report() {
 
   // 2. Prepare BIP & Inflation Forecasts Table Data (Right Column Top)
   const forecastObj = normalizeForecasts(cachedForecastRawData || []);
+  const forecastYears = (forecastObj && forecastObj.jahre && forecastObj.jahre.length === 3)
+    ? forecastObj.jahre
+    : getForecastDisplayYears();
   const forecastBody = [
     [
       { text: 'Land', style: 'thCompact', rowSpan: 2 },
@@ -1409,12 +1426,8 @@ function exportA4Report() {
     ],
     [
       {},
-      { text: '2025', style: 'thSubBlue' },
-      { text: '2026', style: 'thSubBlue' },
-      { text: '2027', style: 'thSubBlue' },
-      { text: '2025', style: 'thSubBerry' },
-      { text: '2026', style: 'thSubBerry' },
-      { text: '2027', style: 'thSubBerry' }
+      ...forecastYears.map(y => ({ text: y, style: 'thSubBlue' })),
+      ...forecastYears.map(y => ({ text: y, style: 'thSubBerry' }))
     ]
   ];
 
@@ -1423,14 +1436,28 @@ function exportA4Report() {
       const isSpecial = row.land === 'Schweiz' || row.land === 'Welt';
       const isWelt = row.land === 'Welt';
       const bg = isSpecial ? '#E4F4FE' : null;
+      const bipPdfCells = forecastYears.map((y, idx) => {
+        const hasVal = row.bip[y] !== undefined && row.bip[y] !== null && !Number.isNaN(row.bip[y]);
+        const isLastYear = idx === forecastYears.length - 1;
+        return {
+          text: hasVal ? row.bip[y].toFixed(1) : '-',
+          style: (isLastYear && isSpecial) ? 'tdNumBoldC' : 'tdNumC',
+          fillColor: bg
+        };
+      });
+      const infPdfCells = forecastYears.map((y, idx) => {
+        const hasVal = !isWelt && row.inflation[y] !== undefined && row.inflation[y] !== null && !Number.isNaN(row.inflation[y]);
+        const isLastYear = idx === forecastYears.length - 1;
+        return {
+          text: hasVal ? row.inflation[y].toFixed(1) : '-',
+          style: isLastYear ? (isSpecial ? 'tdNumBerryBoldC' : 'tdNumBerryC') : 'tdNumC',
+          fillColor: bg
+        };
+      });
       forecastBody.push([
         { text: row.land, style: isSpecial ? 'tdBoldBlueC' : 'tdTextC', fillColor: bg },
-        { text: row.bip['2025'] !== undefined ? row.bip['2025'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
-        { text: row.bip['2026'] !== undefined ? row.bip['2026'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
-        { text: row.bip['2027'] !== undefined ? row.bip['2027'].toFixed(1) : '-', style: isSpecial ? 'tdNumBoldC' : 'tdNumC', fillColor: bg },
-        { text: !isWelt && row.inflation['2025'] !== undefined ? row.inflation['2025'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
-        { text: !isWelt && row.inflation['2026'] !== undefined ? row.inflation['2026'].toFixed(1) : '-', style: 'tdNumC', fillColor: bg },
-        { text: !isWelt && row.inflation['2027'] !== undefined ? row.inflation['2027'].toFixed(1) : '-', style: isSpecial ? 'tdNumBerryBoldC' : 'tdNumBerryC', fillColor: bg }
+        ...bipPdfCells,
+        ...infPdfCells
       ]);
     });
   }

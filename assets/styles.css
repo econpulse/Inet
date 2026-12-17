@@ -7,7 +7,7 @@
 @font-face {
   font-family: "Yoga Sans for LUKB";
   src: local("Yoga Sans for LUKB"),
-       url("fonts/YogaSansForLUKB-Regular.ttf") format("truetype");
+       url("fonts/YogaSansforLUKB.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -17,7 +17,7 @@
   font-family: "Yoga Sans for LUKB";
   src: local("Yoga Sans for LUKB Bold"),
        local("Yoga Sans for LUKB"),
-       url("fonts/YogaSansForLUKB-Bold.ttf") format("truetype");
+       url("fonts/YogaSansforLUKB-Bold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap;

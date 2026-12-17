@@ -1376,8 +1376,8 @@ async function ensurePdfCustomFonts() {
   pdfCustomFontPromise = (async () => {
     try {
       const [regRes, boldRes] = await Promise.all([
-        fetch('assets/fonts/YogaSansForLUKB-Regular.ttf'),
-        fetch('assets/fonts/YogaSansForLUKB-Bold.ttf')
+        fetch('assets/fonts/YogaSansforLUKB.ttf'),
+        fetch('assets/fonts/YogaSansforLUKB-Bold.ttf')
       ]);
       if (!regRes.ok || !boldRes.ok) {
         return 'Roboto';
@@ -1388,16 +1388,16 @@ async function ensurePdfCustomFonts() {
       ]);
 
       pdfMake.vfs = pdfMake.vfs || {};
-      pdfMake.vfs['YogaSansForLUKB-Regular.ttf'] = arrayBufferToBase64(regBuf);
-      pdfMake.vfs['YogaSansForLUKB-Bold.ttf'] = arrayBufferToBase64(boldBuf);
+      pdfMake.vfs['YogaSansforLUKB.ttf'] = arrayBufferToBase64(regBuf);
+      pdfMake.vfs['YogaSansforLUKB-Bold.ttf'] = arrayBufferToBase64(boldBuf);
 
       pdfMake.fonts = {
         ...(pdfMake.fonts || {}),
         YogaSansLUKB: {
-          normal: 'YogaSansForLUKB-Regular.ttf',
-          bold: 'YogaSansForLUKB-Bold.ttf',
-          italics: 'YogaSansForLUKB-Regular.ttf',
-          bolditalics: 'YogaSansForLUKB-Bold.ttf'
+          normal: 'YogaSansforLUKB.ttf',
+          bold: 'YogaSansforLUKB-Bold.ttf',
+          italics: 'YogaSansforLUKB.ttf',
+          bolditalics: 'YogaSansforLUKB-Bold.ttf'
         }
       };
 

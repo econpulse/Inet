@@ -80,6 +80,31 @@ html, body {
   }
 }
 
+.lukb-grid-2col > .lukb-card,
+.lukb-right-column > .lukb-card {
+  margin-bottom: 0;
+}
+
+.lukb-right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.lukb-right-column > #section-forecasts {
+  flex: 1;
+}
+
+.lukb-right-column.has-stacked-market > #section-forecasts {
+  flex: 0 0 auto;
+}
+
+#section-market-forecasts.is-stacked-in-right-col .lukb-market-grid-3col {
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
 /* Header & Banner */
 .lukb-header {
   border-bottom: 3px solid var(--lukb-blue-800);
@@ -472,7 +497,8 @@ html, body {
 /* Central Bank KW & Time Countdown Badges */
 .kw-badge {
   display: inline-block;
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-family-main);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   font-size: 11.5px;
   color: var(--lukb-blue-900);
@@ -950,7 +976,8 @@ html, body {
 }
 
 .trend-pill {
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-family-main);
+  font-variant-numeric: tabular-nums;
   font-size: 11px;
   font-weight: 700;
   padding: 1px 6px;
@@ -983,7 +1010,8 @@ html, body {
 }
 
 .forecast-val {
-  font-family: var(--font-family-mono, monospace);
+  font-family: var(--font-family-main);
+  font-variant-numeric: tabular-nums;
   font-weight: 600;
   font-size: 13px;
   color: var(--text-dark);

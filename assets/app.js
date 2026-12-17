@@ -235,6 +235,27 @@ function populateMacroCountryDropdown(data) {
   }
 }
 
+function updateDashboardMarketLayout(shouldStack) {
+  const rightCol = document.getElementById('right-column-stack');
+  const marketSection = document.getElementById('section-market-forecasts');
+  const grid2Col = document.querySelector('.lukb-grid-2col');
+  if (!rightCol || !marketSection || !grid2Col) return;
+
+  if (shouldStack) {
+    if (marketSection.parentElement !== rightCol) {
+      rightCol.appendChild(marketSection);
+    }
+    rightCol.classList.add('has-stacked-market');
+    marketSection.classList.add('is-stacked-in-right-col');
+  } else {
+    if (marketSection.parentElement === rightCol) {
+      grid2Col.insertAdjacentElement('afterend', marketSection);
+    }
+    rightCol.classList.remove('has-stacked-market');
+    marketSection.classList.remove('is-stacked-in-right-col');
+  }
+}
+
 function renderMacroCalendar(rawData, updateDropdown = true) {
   cachedMacroRawData = rawData || [];
   const container = document.getElementById('macro-table-container');
@@ -251,6 +272,8 @@ function renderMacroCalendar(rawData, updateDropdown = true) {
   let filtered = filter === 'all'
     ? data
     : data.filter(item => item.land_code === filter || item.land.toLowerCase() === filter.toLowerCase());
+
+  updateDashboardMarketLayout(filtered.length > 26);
 
   if (filtered.length === 0) {
     container.innerHTML = `
@@ -280,8 +303,8 @@ function renderMacroCalendar(rawData, updateDropdown = true) {
       : `<span class="date-blank"></span>`;
 
     const timeDisplay = isNewTime
-      ? `<span style="font-weight: 600; font-family: monospace; color: var(--text-dark);">${item.uhrzeit}</span>`
-      : (item.uhrzeit ? `<span style="color: var(--text-muted); font-family: monospace;">${item.uhrzeit}</span>` : `<span class="time-blank"></span>`);
+      ? `<span style="font-weight: 600; font-family: var(--font-family-main); font-variant-numeric: tabular-nums; color: var(--text-dark);">${item.uhrzeit}</span>`
+      : (item.uhrzeit ? `<span style="color: var(--text-muted); font-family: var(--font-family-main); font-variant-numeric: tabular-nums;">${item.uhrzeit}</span>` : `<span class="time-blank"></span>`);
 
     const trClass = isNewDay ? 'new-day-row' : '';
 
@@ -1166,13 +1189,13 @@ function renderMarketForecasts(raw) {
           <td style="font-weight: ${isSpecial ? '700' : '600'}; color: var(--lukb-blue-900); white-space: nowrap;">
             ${getMarketBadge(item)}
           </td>
-          <td class="center" style="font-family: monospace; color: var(--text-dark);">
+          <td class="center" style="font-family: var(--font-family-main); font-variant-numeric: tabular-nums; color: var(--text-dark);">
             ${currentFormatted}
           </td>
-          <td class="center" style="font-family: monospace; color: var(--lukb-blue-800); font-weight: 600;">
+          <td class="center" style="font-family: var(--font-family-main); font-variant-numeric: tabular-nums; color: var(--lukb-blue-800); font-weight: 600;">
             ${in3mFormatted}
           </td>
-          <td class="center" style="font-family: monospace; color: var(--lukb-berry-600); font-weight: 700;">
+          <td class="center" style="font-family: var(--font-family-main); font-variant-numeric: tabular-nums; color: var(--lukb-berry-600); font-weight: 700;">
             ${in12mFormatted}
           </td>
           <td class="center">
@@ -1503,11 +1526,11 @@ function exportA4Report() {
         const diff = item.in12m - item.current;
         if (item.type === 'cb' || item.type === 'yield') {
           deltaStr = (diff >= 0 ? '+' : '') + diff.toFixed(2);
-          deltaStyle = diff > 0 ? 'tdNumBerryC' : (diff < 0 ? 'tdNumBlueC' : 'tdCenterC');
+          deltaStyle = diff > 0 ? 'tdNumBerryC' : (diff < 0 ? 'tdNumBlueC' : 'tdNumC');
         } else if (item.type === 'fx') {
           const pct = ((diff / item.current) * 100).toFixed(1);
           deltaStr = (diff >= 0 ? '+' : '') + pct + '%';
-          deltaStyle = diff > 0 ? 'tdNumBlueC' : (diff < 0 ? 'tdNumBerryC' : 'tdCenterC');
+          deltaStyle = diff > 0 ? 'tdNumBlueC' : (diff < 0 ? 'tdNumBerryC' : 'tdNumC');
         }
       }
 
